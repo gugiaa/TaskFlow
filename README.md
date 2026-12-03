@@ -15,7 +15,7 @@ npm run dev
 
 Acesse `http://localhost:5173`.
 
-## Alternando entre Mock Local e Backend (Raul)
+## Alternando entre Mock Local e Backend
 
 Por padrão (sem `.env`), o frontend roda em modo Mock Local. Para configurar variáveis locais, copie `frontend/.env.example` para `frontend/.env`:
 
