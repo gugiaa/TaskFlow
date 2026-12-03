@@ -26,7 +26,7 @@ Por padrão (sem `.env`), o frontend roda em modo Mock Local. Para configurar va
   ```
   Credencial demo já cadastrada no modo mock: `guga@web2.edu.br` / `123456`.
 
-- **Integrado ao backend real do Raul:**
+- **Integrado ao backend real:**
   ```env
   VITE_API_URL=http://localhost:3333/api
   VITE_USE_MOCK=false
