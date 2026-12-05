@@ -7,46 +7,29 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <header className="sticky top-0 z-20 h-16 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white">
-              <CheckSquareOffset size={20} weight="bold" aria-hidden="true" />
+    <div className="min-h-[100dvh] flex flex-col bg-[var(--bg)] text-[var(--ink)]">
+      <header className="sticky top-0 z-20 h-14 border-b border-[var(--border)] bg-[var(--bg)]">
+        <div className="mx-auto flex h-full max-w-4xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[var(--primary)] text-white">
+              <CheckSquareOffset size={16} weight="bold" aria-hidden="true" />
             </div>
-            <div className="flex items-baseline gap-2.5 min-w-0">
-              <span className="text-base font-semibold tracking-tight text-slate-900">
-                TaskFlow
-              </span>
-              <span
-                title={
-                  IS_MOCK_MODE
-                    ? 'Executando com mockDb em localStorage'
-                    : `Conectado à API em ${API_BASE_URL}`
-                }
-                className={`hidden sm:inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-mono ${
-                  IS_MOCK_MODE
-                    ? 'border-amber-200 bg-amber-50 text-amber-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                }`}
-              >
-                {IS_MOCK_MODE ? 'Adapter: Mock Local' : 'Adapter: API REST'}
-              </span>
-            </div>
+            <span className="text-sm font-semibold tracking-tight text-[var(--ink)]">
+              TaskFlow
+            </span>
           </div>
 
           {user && (
-            <div className="flex items-center gap-3">
-              <div className="hidden md:flex flex-col items-end leading-tight">
-                <span className="text-sm font-medium text-slate-900">{user.name}</span>
-                <span className="text-xs text-slate-600">{user.email}</span>
-              </div>
+            <div className="flex items-center gap-4">
+              <span className="hidden sm:inline text-xs text-[var(--muted)]">
+                {user.name}
+              </span>
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--ink)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] whitespace-nowrap"
               >
-                <SignOut size={16} weight="regular" aria-hidden="true" />
+                <SignOut size={15} weight="regular" aria-hidden="true" />
                 <span>Sair</span>
               </button>
             </div>
@@ -54,9 +37,16 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6">
         {children}
       </main>
+
+      <footer className="mx-auto w-full max-w-4xl px-4 py-4 sm:px-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+        <span>TaskFlow · WEB 2</span>
+        <span className="font-mono">
+          {IS_MOCK_MODE ? 'Adapter: Mock Local' : `API: ${API_BASE_URL}`}
+        </span>
+      </footer>
     </div>
   );
 }

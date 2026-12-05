@@ -1,9 +1,4 @@
-import {
-  CheckSquareOffset,
-  Database,
-  GitBranch,
-  ListChecks,
-} from '@phosphor-icons/react';
+import { CheckSquareOffset } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { IS_MOCK_MODE } from '../../services/apiClient';
 
@@ -15,88 +10,56 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ title, subtitle, children }: AuthLayoutProps) {
   return (
-    <div className="min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg-canvas)]">
-      <section className="lg:col-span-6 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200 bg-white px-6 py-10 sm:px-12 lg:py-14">
-        <div className="max-w-lg space-y-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-700 text-white">
-              <CheckSquareOffset size={22} weight="bold" aria-hidden="true" />
+    <div className="min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)]">
+      <section className="lg:col-span-5 flex flex-col justify-between bg-[var(--brand-panel)] text-white px-7 py-10 sm:px-12 lg:py-14">
+        <div className="space-y-10">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white/15 text-white">
+              <CheckSquareOffset size={18} weight="bold" aria-hidden="true" />
             </div>
-            <div>
-              <span className="text-lg font-semibold tracking-tight text-slate-900">
-                TaskFlow
-              </span>
-              <p className="text-xs text-slate-600">Projeto WEB 2</p>
-            </div>
+            <span className="text-base font-semibold tracking-tight">
+              TaskFlow
+            </span>
           </div>
 
-          <div className="space-y-3">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
-              Gestão de tarefas pessoais com composição hierárquica
+          <div className="space-y-4">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-snug text-white">
+              Suas tarefas organizadas em níveis claros, sem ruído.
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-[60ch]">
-              Organize entregas com prioridades definidas, quebre tarefas complexas
-              em subtarefas completas e acompanhe o progresso em tempo real.
+            <p className="text-sm sm:text-base text-[oklch(0.84_0.03_145)] leading-relaxed max-w-[44ch]">
+              Defina prioridades, divida entregas maiores em subtarefas completas e
+              acompanhe o progresso real até a conclusão.
             </p>
           </div>
 
-          <ul className="space-y-4 pt-2">
-            <li className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-700">
-                <ListChecks size={18} weight="regular" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Prioridades e filtros combinados
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Classifique tarefas em Alta, Média ou Baixa e filtre por status ou busca textual.
-                </p>
-              </div>
-            </li>
-
-            <li className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-700">
-                <GitBranch size={18} weight="regular" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Composição Pai e Subtarefas
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Cada subtarefa é uma tarefa completa, com progresso calculado, bloqueio de conclusão e exclusão em cascata.
-                </p>
-              </div>
-            </li>
-
-            <li className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-700">
-                <Database size={18} weight="regular" aria-hidden="true" />
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-slate-900">
-                  Contrato pronto para Relacional + MongoDB
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Serviços desacoplados para alternar entre o adapter local de teste e a API REST do backend.
-                </p>
-              </div>
-            </li>
-          </ul>
+          <dl className="space-y-4 border-t border-white/15 pt-6 text-sm">
+            <div>
+              <dt className="font-semibold text-white">Prioridade explícita</dt>
+              <dd className="text-[oklch(0.80_0.025_145)]">
+                Classificação Alta, Média e Baixa com filtros por status e busca.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-white">Composição real</dt>
+              <dd className="text-[oklch(0.80_0.025_145)]">
+                Cada subtarefa tem status e prioridade próprios, bloqueio de pai com filhas abertas e exclusão em cascata.
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        <p className="mt-10 text-xs text-slate-600 font-mono">
-          {IS_MOCK_MODE
-            ? 'Modo ativo: Mock Local (localStorage)'
-            : 'Modo ativo: API REST integrada'}
+        <p className="mt-10 text-xs font-mono text-[oklch(0.75_0.025_145)]">
+          WEB 2 · {IS_MOCK_MODE ? 'Adapter: Mock Local' : 'Adapter: API REST'}
         </p>
       </section>
 
-      <section className="lg:col-span-6 flex items-center justify-center px-6 py-10 sm:px-12">
-        <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 sm:p-8 space-y-6">
+      <section className="lg:col-span-7 flex items-center justify-center bg-[var(--bg)] px-6 py-12 sm:px-12">
+        <div className="w-full max-w-sm space-y-6">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
-            <p className="text-sm text-slate-600">{subtitle}</p>
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">
+              {title}
+            </h2>
+            <p className="text-sm text-[var(--muted)]">{subtitle}</p>
           </div>
           {children}
         </div>

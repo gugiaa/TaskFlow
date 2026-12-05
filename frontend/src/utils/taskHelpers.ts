@@ -2,37 +2,40 @@ import type { Task, TaskPriority, TaskStatus } from '../types/task';
 
 export const PRIORITY_META: Record<
   TaskPriority,
-  { label: string; badgeClass: string }
+  { label: string; dotClass: string; textClass: string }
 > = {
   high: {
     label: 'Alta',
-    badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    dotClass: 'bg-[oklch(0.52_0.19_25)]',
+    textClass: 'text-[oklch(0.45_0.17_25)]',
   },
   medium: {
     label: 'Média',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    dotClass: 'bg-[oklch(0.62_0.15_70)]',
+    textClass: 'text-[oklch(0.46_0.12_65)]',
   },
   low: {
     label: 'Baixa',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+    dotClass: 'bg-[oklch(0.62_0.015_145)]',
+    textClass: 'text-[var(--ink-secondary)]',
   },
 };
 
 export const STATUS_META: Record<
   TaskStatus,
-  { label: string; badgeClass: string }
+  { label: string; pillClass: string }
 > = {
   pending: {
     label: 'Pendente',
-    badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+    pillClass: 'bg-[var(--surface)] text-[var(--ink-secondary)]',
   },
   in_progress: {
     label: 'Em andamento',
-    badgeClass: 'bg-blue-50 text-blue-800 border-blue-200',
+    pillClass: 'bg-[oklch(0.94_0.03_235)] text-[oklch(0.38_0.12_235)]',
   },
   completed: {
     label: 'Concluída',
-    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    pillClass: 'bg-[var(--primary-soft)] text-[var(--primary-ink)]',
   },
 };
 

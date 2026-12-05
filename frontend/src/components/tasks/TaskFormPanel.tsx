@@ -88,11 +88,6 @@ export function TaskFormPanel({
           dueDate: dueDate || null,
           parentId: mode.type === 'create-subtask' ? mode.parentTask.id : null,
         });
-        setTitle('');
-        setDescription('');
-        setPriority('medium');
-        setStatus('pending');
-        setDueDate('');
       }
     } catch (err) {
       if (err instanceof ApiRequestError) {
@@ -106,54 +101,39 @@ export function TaskFormPanel({
   }
 
   return (
-    <aside
+    <section
       aria-label={panelTitle}
-      className="rounded-lg border border-slate-200 bg-white p-5"
+      className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-4 sm:p-5"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3.5">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">{panelTitle}</h2>
-          <p className="mt-0.5 text-xs text-slate-600">
-            {mode.type === 'create-root'
-              ? 'Cadastre uma tarefa principal com prioridade.'
-              : mode.type === 'create-subtask'
-                ? 'Subtarefa completa com prioridade e status próprios.'
-                : 'Atualize os dados e regras da tarefa.'}
-          </p>
+      <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border)]">
+        <div className="space-y-0.5">
+          <h2 className="text-sm font-semibold text-[var(--ink)]">
+            {panelTitle}
+          </h2>
+          {parentLabel && (
+            <p className="inline-flex items-center gap-1.5 text-xs text-[var(--primary-ink)] font-medium">
+              <GitBranch size={13} weight="bold" aria-hidden="true" />
+              <span>Em: {parentLabel}</span>
+            </p>
+          )}
         </div>
 
-        {mode.type !== 'create-root' && (
-          <button
-            type="button"
-            onClick={onCancelMode}
-            aria-label="Voltar para criação de tarefa"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-          >
-            <X size={16} weight="bold" aria-hidden="true" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onCancelMode}
+          aria-label="Fechar formulário"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+        >
+          <X size={15} weight="bold" aria-hidden="true" />
+        </button>
       </div>
 
-      {parentLabel && (
-        <div className="mt-4 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900">
-          <GitBranch size={15} weight="bold" className="mt-0.5 shrink-0" />
-          <div className="min-w-0">
-            <span className="font-semibold">Tarefa principal: </span>
-            <span className="break-words">{parentLabel}</span>
-          </div>
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="mt-4 space-y-4" noValidate>
-        <FormField
-          id="task-title"
-          label="Título"
-          required
-          error={titleError}
-        >
+      <form onSubmit={handleSubmit} className="mt-4 space-y-3.5" noValidate>
+        <FormField id="task-title" label="Título" required error={titleError}>
           <input
             id="task-title"
             type="text"
+            autoFocus
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={
@@ -165,22 +145,18 @@ export function TaskFormPanel({
           />
         </FormField>
 
-        <FormField
-          id="task-description"
-          label="Descrição"
-          helperText="Opcional. Detalhe o escopo ou critério de conclusão."
-        >
+        <FormField id="task-description" label="Descrição">
           <textarea
             id="task-description"
-            rows={3}
+            rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Descreva os passos ou observações..."
+            placeholder="Opcional: critérios ou observações..."
             className={INPUT_BASE_CLASS}
           />
         </FormField>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <FormField id="task-priority" label="Prioridade" required>
             <select
               id="task-priority"
@@ -206,32 +182,41 @@ export function TaskFormPanel({
               <option value="completed">Concluída</option>
             </select>
           </FormField>
-        </div>
 
-        <FormField id="task-due-date" label="Data limite">
-          <input
-            id="task-due-date"
-            type="date"
-            value={dueDate}
-            onChange={(e) => setDueDate(e.target.value)}
-            className={INPUT_BASE_CLASS}
-          />
-        </FormField>
+          <FormField id="task-due-date" label="Data limite">
+            <input
+              id="task-due-date"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className={INPUT_BASE_CLASS}
+            />
+          </FormField>
+        </div>
 
         {submitError && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+            className="rounded-lg border border-[oklch(0.86_0.08_25)] bg-[oklch(0.97_0.02_25)] px-3 py-2 text-xs font-medium text-[oklch(0.42_0.16_25)]"
           >
             {submitError}
           </div>
         )}
 
-        <div className="flex items-center gap-2 pt-1">
+        <div className="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={onCancelMode}
+            className="rounded-lg px-3.5 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] whitespace-nowrap"
+          >
+            Cancelar
+          </button>
+
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800 active:scale-[0.98] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            className="rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--primary-hover)] active:scale-[0.98] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 whitespace-nowrap"
           >
             {isSubmitting
               ? 'Salvando...'
@@ -241,19 +226,8 @@ export function TaskFormPanel({
                   ? 'Adicionar subtarefa'
                   : 'Criar tarefa'}
           </button>
-
-          {mode.type !== 'create-root' && (
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={onCancelMode}
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap"
-            >
-              Cancelar
-            </button>
-          )}
         </div>
       </form>
-    </aside>
+    </section>
   );
 }

@@ -10,7 +10,7 @@ import {
   Trash,
   WarningCircle,
 } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Task, TaskStatus } from '../../types/task';
 import {
   formatDueDate,
@@ -25,6 +25,7 @@ interface TaskRowProps {
   isExpanded: boolean;
   busyTaskId: string | null;
   rowError: string | null;
+  inlineComposer?: ReactNode;
   onToggleExpand: (taskId: string) => void;
   onStatusChange: (task: Task, nextStatus: TaskStatus) => Promise<void>;
   onAddSubtask: (parentTask: Task) => void;
@@ -37,6 +38,7 @@ export function TaskRow({
   isExpanded,
   busyTaskId,
   rowError,
+  inlineComposer,
   onToggleExpand,
   onStatusChange,
   onAddSubtask,
@@ -53,9 +55,9 @@ export function TaskRow({
   const formattedDate = formatDueDate(task.dueDate);
 
   return (
-    <article className="bg-white">
-      <div className="p-4 space-y-3">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+    <article className="py-4 px-1 sm:px-2 bg-[var(--bg)]">
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-2.5 min-w-0 flex-1">
             <button
               type="button"
@@ -66,14 +68,16 @@ export function TaskRow({
                   ? `Recolher subtarefas de ${task.title}`
                   : `Expandir subtarefas de ${task.title}`
               }
-              className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
-                subtasks.length > 0 ? 'text-slate-700' : 'text-slate-400'
+              className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${
+                subtasks.length > 0
+                  ? 'text-[var(--ink-secondary)]'
+                  : 'text-[var(--border-strong)]'
               }`}
             >
               {isExpanded ? (
-                <CaretDown size={15} weight="bold" aria-hidden="true" />
+                <CaretDown size={14} weight="bold" aria-hidden="true" />
               ) : (
-                <CaretRight size={15} weight="bold" aria-hidden="true" />
+                <CaretRight size={14} weight="bold" aria-hidden="true" />
               )}
             </button>
 
@@ -95,40 +99,48 @@ export function TaskRow({
                   ? `Reabrir tarefa ${task.title}`
                   : `Concluir tarefa ${task.title}`
               }
-              className="mt-0.5 shrink-0 rounded-md text-slate-600 hover:text-blue-700 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="mt-0.5 shrink-0 rounded-full text-[var(--muted)] hover:text-[var(--primary)] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               {isCompleted ? (
-                <CheckCircle size={20} weight="fill" className="text-emerald-700" />
+                <CheckCircle
+                  size={20}
+                  weight="fill"
+                  className="text-[var(--primary)]"
+                />
               ) : blockedBySubtasks ? (
-                <LockSimple size={20} weight="regular" className="text-amber-700" />
+                <LockSimple
+                  size={20}
+                  weight="regular"
+                  className="text-[oklch(0.52_0.14_70)]"
+                />
               ) : (
                 <Circle size={20} weight="regular" />
               )}
             </button>
 
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2
-                  className={`text-sm sm:text-base font-semibold leading-snug ${
-                    isCompleted ? 'line-through text-slate-500' : 'text-slate-900'
-                  }`}
-                >
-                  {task.title}
-                </h2>
-              </div>
+            <div className="min-w-0 flex-1 space-y-1">
+              <h2
+                className={`text-[15px] font-semibold leading-snug ${
+                  isCompleted
+                    ? 'line-through text-[var(--muted)]'
+                    : 'text-[var(--ink)]'
+                }`}
+              >
+                {task.title}
+              </h2>
 
               {task.description && (
-                <p className="text-sm text-slate-600 leading-relaxed max-w-[65ch]">
+                <p className="text-sm text-[var(--ink-secondary)] leading-relaxed max-w-[65ch]">
                   {task.description}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-1">
                 <PriorityBadge priority={task.priority} />
                 <StatusBadge status={task.status} />
 
                 {formattedDate && (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-mono text-slate-700">
+                  <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--muted)]">
                     <CalendarBlank size={13} weight="regular" aria-hidden="true" />
                     {formattedDate}
                   </span>
@@ -138,15 +150,14 @@ export function TaskRow({
                   <button
                     type="button"
                     onClick={() => onToggleExpand(task.id)}
-                    className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                    className="inline-flex items-center gap-2 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded"
                   >
                     <span className="font-mono tabular-nums font-medium">
                       {progress.completed}/{progress.total}
                     </span>
-                    <span>subtarefas</span>
-                    <span className="h-1.5 w-12 overflow-hidden rounded-full bg-slate-200">
+                    <span className="h-1.5 w-14 overflow-hidden rounded-full bg-[var(--border)]">
                       <span
-                        className="block h-full bg-blue-700 transition-all"
+                        className="block h-full bg-[var(--primary)] transition-all"
                         style={{ width: `${progress.percentage}%` }}
                       />
                     </span>
@@ -156,14 +167,14 @@ export function TaskRow({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 pl-8 sm:pl-0 shrink-0">
+          <div className="flex items-center gap-1 pl-14 sm:pl-0 shrink-0">
             <button
               type="button"
               disabled={isTaskBusy}
               onClick={() => onAddSubtask(task)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface)] hover:text-[var(--ink)] active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] whitespace-nowrap"
             >
-              <Plus size={14} weight="bold" aria-hidden="true" />
+              <Plus size={13} weight="bold" aria-hidden="true" />
               <span>Subtarefa</span>
             </button>
 
@@ -173,7 +184,7 @@ export function TaskRow({
               onClick={() => onEditTask(task)}
               aria-label={`Editar tarefa ${task.title}`}
               title="Editar tarefa"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <PencilSimple size={15} weight="regular" aria-hidden="true" />
             </button>
@@ -184,7 +195,7 @@ export function TaskRow({
               onClick={() => setConfirmDelete((prev) => !prev)}
               aria-label={`Excluir tarefa ${task.title}`}
               title="Excluir tarefa"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-rose-700 hover:bg-rose-50 active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--muted)] hover:bg-[oklch(0.96_0.025_25)] hover:text-[oklch(0.45_0.17_25)] active:scale-[0.98] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <Trash size={15} weight="regular" aria-hidden="true" />
             </button>
@@ -194,7 +205,7 @@ export function TaskRow({
         {rowError && (
           <div
             role="alert"
-            className="ml-8 flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            className="ml-8 sm:ml-14 flex items-start gap-2 rounded-lg border border-[oklch(0.84_0.08_70)] bg-[oklch(0.97_0.03_75)] px-3 py-2 text-xs font-medium text-[oklch(0.40_0.11_65)]"
           >
             <WarningCircle size={16} weight="bold" className="mt-0.5 shrink-0" />
             <span>{rowError}</span>
@@ -202,8 +213,8 @@ export function TaskRow({
         )}
 
         {confirmDelete && (
-          <div className="ml-8 flex flex-col gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-medium text-rose-900">
+          <div className="ml-8 sm:ml-14 flex flex-col gap-2 rounded-lg border border-[oklch(0.86_0.08_25)] bg-[oklch(0.97_0.02_25)] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs font-medium text-[oklch(0.40_0.15_25)]">
               {subtasks.length > 0
                 ? `Esta tarefa possui ${subtasks.length} subtarefa(s). Excluir removerá tudo em cascata.`
                 : 'Confirmar exclusão desta tarefa?'}
@@ -213,7 +224,7 @@ export function TaskRow({
                 type="button"
                 disabled={isTaskBusy}
                 onClick={() => setConfirmDelete(false)}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                className="rounded-md border border-[var(--border-strong)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
               >
                 Cancelar
               </button>
@@ -224,44 +235,48 @@ export function TaskRow({
                   await onDeleteTask(task);
                   setConfirmDelete(false);
                 }}
-                className="rounded-md bg-rose-700 px-2.5 py-1 text-xs font-medium text-white hover:bg-rose-800 disabled:opacity-50"
+                className="rounded-md bg-[oklch(0.48_0.18_25)] px-2.5 py-1 text-xs font-medium text-white hover:bg-[oklch(0.42_0.18_25)] disabled:opacity-50"
               >
                 {isTaskBusy ? 'Excluindo...' : 'Confirmar exclusão'}
               </button>
             </div>
           </div>
         )}
-      </div>
 
-      {isExpanded && (
-        <div className="border-t border-slate-200 divide-y divide-slate-200">
-          {subtasks.length > 0 ? (
-            subtasks.map((subtask) => (
-              <SubtaskItem
-                key={subtask.id}
-                subtask={subtask}
-                isBusy={busyTaskId === subtask.id}
-                onStatusChange={onStatusChange}
-                onEdit={(sub) => onEditTask(sub, task.title)}
-                onDelete={onDeleteTask}
-              />
-            ))
-          ) : (
-            <div className="bg-slate-50/70 py-3 px-4 sm:pl-11 flex items-center justify-between gap-3">
-              <p className="text-xs text-slate-600">
-                Nenhuma subtarefa vinculada ainda.
-              </p>
-              <button
-                type="button"
-                onClick={() => onAddSubtask(task)}
-                className="text-xs font-medium text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
-              >
-                Adicionar subtarefa
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+        {isExpanded && (
+          <div className="ml-8 sm:ml-14 rounded-lg bg-[var(--surface)] border border-[var(--border)] divide-y divide-[var(--border)]">
+            {subtasks.length > 0 ? (
+              subtasks.map((subtask) => (
+                <SubtaskItem
+                  key={subtask.id}
+                  subtask={subtask}
+                  isBusy={busyTaskId === subtask.id}
+                  onStatusChange={onStatusChange}
+                  onEdit={(sub) => onEditTask(sub, task.title)}
+                  onDelete={onDeleteTask}
+                />
+              ))
+            ) : (
+              <div className="py-3 px-4 flex items-center justify-between gap-3">
+                <p className="text-xs text-[var(--muted)]">
+                  Nenhuma subtarefa vinculada ainda.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onAddSubtask(task)}
+                  className="text-xs font-semibold text-[var(--primary-ink)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded"
+                >
+                  Adicionar subtarefa
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {inlineComposer && (
+          <div className="ml-0 sm:ml-14 pt-1">{inlineComposer}</div>
+        )}
+      </div>
     </article>
   );
 }

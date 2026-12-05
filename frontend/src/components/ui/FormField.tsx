@@ -10,7 +10,7 @@ interface FormFieldProps {
 }
 
 export const INPUT_BASE_CLASS =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:border-blue-700 disabled:bg-slate-100 disabled:text-slate-500';
+  'w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:border-[var(--primary)] disabled:bg-[var(--surface)] disabled:text-[var(--muted)]';
 
 export function FormField({
   id,
@@ -22,21 +22,21 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">
+      <label htmlFor={id} className="text-xs font-semibold text-[var(--ink)]">
         {label}
         {required && (
-          <span className="ml-1 text-rose-700" aria-hidden="true">
+          <span className="ml-1 text-[oklch(0.48_0.18_25)]" aria-hidden="true">
             *
           </span>
         )}
       </label>
       {children}
       {error ? (
-        <p role="alert" className="text-xs font-medium text-rose-700">
+        <p role="alert" className="text-xs font-medium text-[oklch(0.45_0.17_25)]">
           {error}
         </p>
       ) : helperText ? (
-        <p className="text-xs text-slate-600">{helperText}</p>
+        <p className="text-xs text-[var(--muted)]">{helperText}</p>
       ) : null}
     </div>
   );

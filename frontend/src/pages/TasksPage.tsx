@@ -23,6 +23,8 @@ import type {
   UpdateTaskPayload,
 } from '../types/task';
 
+type ComposerState = { type: 'closed' } | TaskFormMode;
+
 function getFormKey(mode: TaskFormMode): string {
   if (mode.type === 'create-root') return 'create-root';
   if (mode.type === 'create-subtask') return `create-subtask-${mode.parentTask.id}`;
@@ -41,9 +43,10 @@ export function TasksPage() {
   const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
-  const [formMode, setFormMode] = useState<TaskFormMode>({ type: 'create-root' });
+  const [composerState, setComposerState] = useState<ComposerState>({
+    type: 'closed',
+  });
 
-  const formPanelRef = useRef<HTMLDivElement>(null);
   const initializedExpandedRef = useRef(false);
 
   const fetchTasks = useCallback(async (activeFilters: TaskFiltersValue) => {
@@ -135,15 +138,6 @@ export function TasksPage() {
     (filters.status !== undefined && filters.status !== 'all') ||
     (filters.priority !== undefined && filters.priority !== 'all');
 
-  function focusForm() {
-    if (window.innerWidth < 1024) {
-      formPanelRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest',
-      });
-    }
-  }
-
   function handleToggleExpand(taskId: string) {
     setExpandedIds((prev) => {
       const next = new Set(prev);
@@ -188,13 +182,13 @@ export function TasksPage() {
       const targetParentId = created.task.parentId;
       setExpandedIds((prev) => new Set(prev).add(targetParentId));
     }
-    setFormMode({ type: 'create-root' });
+    setComposerState({ type: 'closed' });
     await fetchTasks(filters);
   }
 
   async function handleUpdateTask(id: string, payload: UpdateTaskPayload) {
     await taskService.update(id, payload);
-    setFormMode({ type: 'create-root' });
+    setComposerState({ type: 'closed' });
     await fetchTasks(filters);
   }
 
@@ -210,16 +204,17 @@ export function TasksPage() {
     try {
       await taskService.remove(task.id);
       if (
-        formMode.type === 'edit' &&
-        (formMode.task.id === task.id || formMode.task.parentId === task.id)
+        composerState.type === 'edit' &&
+        (composerState.task.id === task.id ||
+          composerState.task.parentId === task.id)
       ) {
-        setFormMode({ type: 'create-root' });
+        setComposerState({ type: 'closed' });
       }
       if (
-        formMode.type === 'create-subtask' &&
-        formMode.parentTask.id === task.id
+        composerState.type === 'create-subtask' &&
+        composerState.parentTask.id === task.id
       ) {
-        setFormMode({ type: 'create-root' });
+        setComposerState({ type: 'closed' });
       }
       await fetchTasks(filters);
     } catch (err) {
@@ -233,15 +228,50 @@ export function TasksPage() {
     }
   }
 
+  function getInlineComposerForRow(parentTask: Task) {
+    if (
+      composerState.type === 'create-subtask' &&
+      composerState.parentTask.id === parentTask.id
+    ) {
+      return (
+        <TaskFormPanel
+          key={getFormKey(composerState)}
+          mode={composerState}
+          onCancelMode={() => setComposerState({ type: 'closed' })}
+          onCreate={handleCreateTask}
+          onUpdate={handleUpdateTask}
+        />
+      );
+    }
+
+    if (
+      composerState.type === 'edit' &&
+      (composerState.task.id === parentTask.id ||
+        composerState.task.parentId === parentTask.id)
+    ) {
+      return (
+        <TaskFormPanel
+          key={getFormKey(composerState)}
+          mode={composerState}
+          onCancelMode={() => setComposerState({ type: 'closed' })}
+          onCreate={handleCreateTask}
+          onUpdate={handleUpdateTask}
+        />
+      );
+    }
+
+    return undefined;
+  }
+
   return (
     <AppShell>
       <div className="space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--ink)]">
               Minhas tarefas
             </h1>
-            <p className="mt-1 text-sm text-slate-600 font-mono tabular-nums">
+            <p className="mt-1 text-xs sm:text-sm text-[var(--muted)] font-mono tabular-nums">
               {summary.totalParents}{' '}
               {summary.totalParents === 1 ? 'principal' : 'principais'} ·{' '}
               {summary.totalSubtasks}{' '}
@@ -253,122 +283,117 @@ export function TasksPage() {
 
           <button
             type="button"
-            onClick={() => {
-              setFormMode({ type: 'create-root' });
-              focusForm();
-            }}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 whitespace-nowrap"
+            onClick={() =>
+              setComposerState((prev) =>
+                prev.type === 'create-root'
+                  ? { type: 'closed' }
+                  : { type: 'create-root' },
+              )
+            }
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 whitespace-nowrap"
           >
             <Plus size={16} weight="bold" aria-hidden="true" />
             <span>Nova tarefa</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-8 space-y-4 min-w-0">
-            <TaskFilters filters={filters} onChange={handleFiltersChange} />
+        <TaskFilters filters={filters} onChange={handleFiltersChange} />
 
-            {loadError && (
-              <div
-                role="alert"
-                className="flex flex-col gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="flex items-start gap-2.5 text-sm text-rose-900">
-                  <WarningCircle
-                    size={18}
-                    weight="bold"
-                    className="mt-0.5 shrink-0"
-                  />
-                  <span>{loadError}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleRetry()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-900 hover:bg-rose-100 whitespace-nowrap"
-                >
-                  <ArrowsClockwise size={14} weight="bold" aria-hidden="true" />
-                  <span>Tentar novamente</span>
-                </button>
-              </div>
-            )}
+        {composerState.type === 'create-root' && (
+          <TaskFormPanel
+            key={getFormKey(composerState)}
+            mode={composerState}
+            onCancelMode={() => setComposerState({ type: 'closed' })}
+            onCreate={handleCreateTask}
+            onUpdate={handleUpdateTask}
+          />
+        )}
 
-            {isLoading ? (
-              <TaskSkeleton />
-            ) : tasks.length === 0 ? (
-              <div className="rounded-lg border border-slate-200 bg-white px-6 py-12 text-center">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600">
-                  <ClipboardText size={22} weight="regular" aria-hidden="true" />
-                </div>
-                <h2 className="mt-4 text-base font-semibold text-slate-900">
-                  {hasActiveFilters
-                    ? 'Nenhuma tarefa corresponde aos filtros'
-                    : 'Nenhuma tarefa cadastrada ainda'}
-                </h2>
-                <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-                  {hasActiveFilters
-                    ? 'Ajuste a busca, prioridade ou status para visualizar outras tarefas.'
-                    : 'Use o formulário ao lado para criar sua primeira tarefa com prioridade e depois dividi-la em subtarefas.'}
-                </p>
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleFiltersChange({
-                        status: 'all',
-                        priority: 'all',
-                        search: '',
-                      })
-                    }
-                    className="mt-4 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
-                  >
-                    Limpar filtros
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="overflow-hidden rounded-lg border border-slate-200 bg-white divide-y divide-slate-200">
-                {tasks.map((task) => (
-                  <TaskRow
-                    key={task.id}
-                    task={task}
-                    isExpanded={expandedIds.has(task.id)}
-                    busyTaskId={busyTaskId}
-                    rowError={rowErrors[task.id] ?? null}
-                    onToggleExpand={handleToggleExpand}
-                    onStatusChange={handleStatusChange}
-                    onAddSubtask={(parent) => {
-                      setExpandedIds((prev) => new Set(prev).add(parent.id));
-                      setFormMode({ type: 'create-subtask', parentTask: parent });
-                      focusForm();
-                    }}
-                    onEditTask={(targetTask, parentTitle) => {
-                      setFormMode({
-                        type: 'edit',
-                        task: targetTask,
-                        parentTitle,
-                      });
-                      focusForm();
-                    }}
-                    onDeleteTask={handleDeleteTask}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-
+        {loadError && (
           <div
-            ref={formPanelRef}
-            className="lg:col-span-4 lg:sticky lg:top-22"
+            role="alert"
+            className="flex flex-col gap-3 rounded-lg border border-[oklch(0.86_0.08_25)] bg-[oklch(0.97_0.02_25)] p-4 sm:flex-row sm:items-center sm:justify-between"
           >
-            <TaskFormPanel
-              key={getFormKey(formMode)}
-              mode={formMode}
-              onCancelMode={() => setFormMode({ type: 'create-root' })}
-              onCreate={handleCreateTask}
-              onUpdate={handleUpdateTask}
-            />
+            <div className="flex items-start gap-2.5 text-sm text-[oklch(0.40_0.15_25)]">
+              <WarningCircle
+                size={18}
+                weight="bold"
+                className="mt-0.5 shrink-0"
+              />
+              <span>{loadError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleRetry()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[oklch(0.82_0.08_25)] bg-[var(--bg)] px-3 py-1.5 text-xs font-medium text-[oklch(0.40_0.15_25)] hover:bg-[var(--surface)] whitespace-nowrap"
+            >
+              <ArrowsClockwise size={14} weight="bold" aria-hidden="true" />
+              <span>Tentar novamente</span>
+            </button>
           </div>
-        </div>
+        )}
+
+        {isLoading ? (
+          <TaskSkeleton />
+        ) : tasks.length === 0 ? (
+          <div className="border-t border-b border-[var(--border)] px-6 py-14 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--surface)] text-[var(--ink-secondary)]">
+              <ClipboardText size={22} weight="regular" aria-hidden="true" />
+            </div>
+            <h2 className="mt-4 text-base font-semibold text-[var(--ink)]">
+              {hasActiveFilters
+                ? 'Nenhuma tarefa corresponde aos filtros'
+                : 'Nenhuma tarefa cadastrada ainda'}
+            </h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-[var(--muted)]">
+              {hasActiveFilters
+                ? 'Ajuste a busca, prioridade ou aba de status para visualizar outras tarefas.'
+                : 'Clique em "Nova tarefa" acima para cadastrar sua primeira tarefa com prioridade.'}
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() =>
+                  handleFiltersChange({
+                    status: 'all',
+                    priority: 'all',
+                    search: '',
+                  })
+                }
+                className="mt-4 inline-flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface)]"
+              >
+                Limpar filtros
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="border-t border-b border-[var(--border)] divide-y divide-[var(--border)]">
+            {tasks.map((task) => (
+              <TaskRow
+                key={task.id}
+                task={task}
+                isExpanded={expandedIds.has(task.id)}
+                busyTaskId={busyTaskId}
+                rowError={rowErrors[task.id] ?? null}
+                inlineComposer={getInlineComposerForRow(task)}
+                onToggleExpand={handleToggleExpand}
+                onStatusChange={handleStatusChange}
+                onAddSubtask={(parent) => {
+                  setExpandedIds((prev) => new Set(prev).add(parent.id));
+                  setComposerState({ type: 'create-subtask', parentTask: parent });
+                }}
+                onEditTask={(targetTask, parentTitle) => {
+                  setComposerState({
+                    type: 'edit',
+                    task: targetTask,
+                    parentTitle,
+                  });
+                }}
+                onDeleteTask={handleDeleteTask}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </AppShell>
   );
