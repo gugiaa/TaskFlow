@@ -2,6 +2,7 @@ import { GitBranch, X } from '@phosphor-icons/react';
 import { useState, type FormEvent } from 'react';
 import type { Priority, Status, Task } from './api';
 
+// O mesmo formulário cria tarefa principal, subtarefa (com parent) ou edita (com task)
 export function TaskForm({
   task,
   parent,
@@ -51,6 +52,7 @@ export function TaskForm({
           priority,
           status,
           dueDate: dueDate || null,
+          // parentId define se a tarefa nasce como filha de outra ou como tarefa principal
           parentId: parent ? parent.id : undefined,
         },
         task?.id,

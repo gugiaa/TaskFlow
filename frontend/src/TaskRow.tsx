@@ -59,6 +59,8 @@ export function TaskRow({
 }) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const subtasks = task.subtasks ?? [];
+
+  // Progresso da composição e trava visual se houver subtarefa em aberto
   const doneCount = subtasks.filter((s) => s.status === 'completed').length;
   const percent = subtasks.length ? Math.round((doneCount / subtasks.length) * 100) : 0;
   const blocked = task.status !== 'completed' && doneCount < subtasks.length;
@@ -113,6 +115,7 @@ export function TaskRow({
                   {task.dueDate.split('-').reverse().join('/')}
                 </span>
               )}
+              {/* Barra de progresso das subtarefas */}
               {subtasks.length > 0 && (
                 <button type="button" onClick={onToggleExpand} className="inline-flex items-center gap-2 text-xs text-[var(--ink-secondary)] hover:text-[var(--ink)]">
                   <span className="font-mono tabular-nums font-medium">{doneCount}/{subtasks.length}</span>
@@ -139,6 +142,7 @@ export function TaskRow({
         </div>
       </div>
 
+      {/* Erro de regra de negócio (ex.: tentar concluir pai com subtarefa pendente) */}
       {error && (
         <div role="alert" className="ml-8 sm:ml-14 flex items-start gap-2 rounded-lg border border-[oklch(0.84_0.08_70)] bg-[oklch(0.97_0.03_75)] px-3 py-2 text-xs font-medium text-[oklch(0.40_0.11_65)]">
           <WarningCircle size={16} weight="bold" className="mt-0.5 shrink-0" />
@@ -146,6 +150,7 @@ export function TaskRow({
         </div>
       )}
 
+      {/* Confirmação antes da exclusão em cascata no backend */}
       {confirmId === task.id && (
         <div className="ml-8 sm:ml-14 flex flex-col gap-2 rounded-lg border border-[oklch(0.86_0.08_25)] bg-[oklch(0.97_0.02_25)] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs font-medium text-[oklch(0.40_0.15_25)]">

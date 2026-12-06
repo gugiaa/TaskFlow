@@ -7,6 +7,7 @@ export interface User {
   email: string;
 }
 
+// Se parentId vier preenchido, a tarefa é uma subtarefa ligada à tarefa pai
 export interface Task {
   id: string;
   parentId: string | null;
@@ -26,6 +27,7 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t: string) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
+// Envia o token JWT em todas as requisições e padroniza o erro vindo da API
 async function req<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body) headers.set('Content-Type', 'application/json');
@@ -40,6 +42,7 @@ async function req<T>(path: string, options: RequestInit = {}): Promise<T> {
   return (await res.json()) as T;
 }
 
+// Rotas consumidas da API Go (SQLite para usuários, MongoDB para tarefas)
 export const api = {
   login: (email: string, password: string) =>
     req<{ token: string; user: User }>('/auth/login', {

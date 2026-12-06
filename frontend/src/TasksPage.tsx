@@ -35,7 +35,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [form, setForm] = useState<FormState>({ type: 'closed' });
-  const autoExpanded = useRef(false);
+  const autoExpanded = useRef(false); // Evita reabrir tarefas já recolhidas ao recarregar
 
   async function reload(next = { status, priority, search }) {
     const res = await api.listTasks(next);
@@ -46,6 +46,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
     }
   }
 
+  // Recarrega da API sempre que mudar aba de status, prioridade ou busca
   useEffect(() => {
     let cancelled = false;
     api
@@ -67,6 +68,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
   }, [status, priority, search]);
 
   async function handleStatusChange(task: Task, nextStatus: Status) {
+    // Se falhar em subtarefa ou pai (ex.: erro 409), exibe o alerta na linha da tarefa pai
     const key = task.parentId ?? task.id;
     setRowErrors((prev) => ({ ...prev, [key]: '' }));
     try {
@@ -82,6 +84,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
       await api.updateTask(editId, data);
     } else {
       const created = await api.createTask(data);
+      // Já expande a tarefa pai para mostrar a nova subtarefa criada
       if (created.task.parentId) setExpandedIds((prev) => new Set(prev).add(created.task.parentId!));
     }
     setForm({ type: 'closed' });

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { api, type User } from './api';
 
 export function AuthPage({ onAuth }: { onAuth: (user: User, token: string) => void }) {
+  // Alterna a mesma tela entre Login (false) e Cadastro (true)
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -15,6 +16,7 @@ export function AuthPage({ onAuth }: { onAuth: (user: User, token: string) => vo
     e.preventDefault();
     setSubmitError('');
 
+    // Validação rápida antes de chamar a API
     const next: typeof errors = {};
     if (isRegister && name.trim().length < 2) next.name = 'Informe seu nome completo.';
     if (!email.trim() || !email.includes('@')) next.email = 'Informe um e-mail válido.';

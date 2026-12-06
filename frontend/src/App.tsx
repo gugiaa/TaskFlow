@@ -7,6 +7,7 @@ export function App() {
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(() => Boolean(getToken()));
 
+  // Só entra direto se já existir um token válido salvo no navegador
   useEffect(() => {
     if (!getToken()) return;
     api
@@ -24,6 +25,7 @@ export function App() {
     );
   }
 
+  // Sem usuário autenticado, exibe login/cadastro; logado, abre a lista de tarefas
   if (!user) {
     return (
       <AuthPage
