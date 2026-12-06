@@ -1,41 +1,31 @@
-# Gerenciador de Tarefas Pessoais (WEB 2)
+# TaskFlow (WEB 2)
 
-Aplicação web desenvolvida para a disciplina de WEB 2 (apresentação em 09 e 10/12/2026).
+Aplicação web para gestão de tarefas pessoais com prioridade e composição em subtarefas.
 
-- **Frontend (`frontend/`):** React + TypeScript + Vite + Tailwind CSS v4
-- **Contrato de API:** [CONTRATO_API_RAUL.md](./CONTRATO_API_RAUL.md)
+- **Frontend (`frontend/`):** React + TypeScript + Vite + Tailwind CSS v4 (8 arquivos planos em `frontend/src/`).
+- **Backend:** [rillmind/taskflow-api](https://github.com/rillmind/taskflow-api) (Go + SQLite + MongoDB).
+- **Contrato da API:** [CONTRATO_API_RAUL.md](./CONTRATO_API_RAUL.md)
 
-## Como rodar o Frontend localmente
+## Como rodar tudo localmente
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+1. Suba o backend (no repositório `taskflow-api`):
+   ```bash
+   docker compose up -d --build
+   ```
+   A API sobe em `http://localhost:3333/api`.
 
-Acesse `http://localhost:5173`.
+2. Suba o frontend:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Acesse `http://localhost:5173`. (Opcional: copie `frontend/.env.example` para `frontend/.env` para mudar `VITE_API_URL`.)
 
-## Alternando entre Mock Local e Backend
-
-Por padrão (sem `.env`), o frontend roda em modo Mock Local. Para configurar variáveis locais, copie `frontend/.env.example` para `frontend/.env`:
-
-- **Sem backend (modo local em `localStorage`):**
-  ```env
-  VITE_API_URL=http://localhost:3333/api
-  VITE_USE_MOCK=true
-  ```
-  Credencial demo já cadastrada no modo mock: `guga@web2.edu.br` / `123456`.
-
-- **Integrado ao backend real:**
-  ```env
-  VITE_API_URL=http://localhost:3333/api
-  VITE_USE_MOCK=false
-  ```
-
-## Scripts úteis
+## Scripts do frontend
 
 ```bash
 cd frontend
 npm run lint   # Verificação oxlint
-npm run build  # Type-check TypeScript + build Vite de produção
+npm run build  # Type-check TypeScript + build Vite
 ```
