@@ -111,6 +111,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
           </div>
           <div className="flex items-center gap-4">
             <span className="hidden sm:inline text-xs text-[var(--muted)]">{user.name}</span>
+            {/* Botão Sair (limpa o token e volta para o login) */}
             <button type="button" onClick={onLogout} className="btn-ghost"><SignOut size={15} /><span>Sair</span></button>
           </div>
         </div>
@@ -124,11 +125,13 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
               {tasks.length} {tasks.length === 1 ? 'principal' : 'principais'} · {totalSubtasks} {totalSubtasks === 1 ? 'subtarefa' : 'subtarefas'} · {doneParents} {doneParents === 1 ? 'concluída' : 'concluídas'}
             </p>
           </div>
+          {/* Botão + Nova tarefa (abre o formulário no topo da lista) */}
           <button type="button" onClick={() => setForm((f) => (f.type === 'root' ? { type: 'closed' } : { type: 'root' }))} className="btn">
             <Plus size={16} weight="bold" /><span>Nova tarefa</span>
           </button>
         </div>
 
+        {/* Barra de filtros: abas de status, input de busca e select de prioridade */}
         <section className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="inline-flex flex-wrap gap-1 rounded-lg bg-[var(--surface)] p-1 border border-[var(--border)]">
             {TABS.map((t) => (
@@ -157,6 +160,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
           </div>
         </section>
 
+        {/* Formulário inline de Nova tarefa (aberto pelo botão + Nova tarefa) */}
         {form.type === 'root' && <TaskForm key="root" onCancel={() => setForm({ type: 'closed' })} onSave={saveTask} />}
         {loadError && <div role="alert" className="alert-err flex justify-between items-center"><span>{loadError}</span><button type="button" onClick={() => void reload()} className="underline">Tentar novamente</button></div>}
 
@@ -179,9 +183,11 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
                 <article key={task.id} className="py-4 px-1 sm:px-2 space-y-3">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                      {/* Seta para expandir/recolher subtarefas */}
                       <button type="button" onClick={() => setExpanded((p) => { const n = new Set(p); if (n.has(task.id)) n.delete(task.id); else n.add(task.id); return n; })} className={`mt-1 ${subs.length ? 'text-[var(--ink-secondary)]' : 'text-[var(--border-strong)]'}`}>
                         {isOpen ? <CaretDown size={14} weight="bold" /> : <CaretRight size={14} weight="bold" />}
                       </button>
+                      {/* Bolinha de concluir/reabrir tarefa pai (ou cadeado se houver subtarefa aberta); chama PATCH /tasks/:id */}
                       <button type="button" onClick={() => toggleStatus(task, task.status === 'completed' ? 'pending' : 'completed')} aria-label={`Concluir tarefa ${task.title}`} className="mt-0.5 text-[var(--muted)] hover:text-[var(--primary)]">
                         {task.status === 'completed' ? <CheckCircle size={20} weight="fill" className="text-[var(--primary)]" /> : blocked ? <LockSimple size={20} className="text-[oklch(0.52_0.14_70)]" /> : <Circle size={20} />}
                       </button>
@@ -201,6 +207,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
                         </div>
                       </div>
                     </div>
+                    {/* Botões da tarefa pai: + Subtarefa, Editar e Excluir */}
                     <div className="flex items-center gap-1 pl-12 sm:pl-0 shrink-0">
                       <button type="button" onClick={() => { setExpanded((p) => new Set(p).add(task.id)); setForm({ type: 'sub', parent: task }); }} className="btn-ghost"><Plus size={13} weight="bold" />Subtarefa</button>
                       <button type="button" onClick={() => setForm({ type: 'edit', task })} aria-label={`Editar ${task.title}`} className="btn-ghost"><PencilSimple size={15} /></button>
@@ -218,6 +225,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
                         <div key={sub.id} className="py-2.5 px-3 sm:px-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex items-start gap-2 min-w-0 flex-1">
                             <ArrowBendDownRight size={14} className="mt-1 shrink-0 text-[var(--muted)]" />
+                            {/* Bolinha verde de concluir/reabrir subtarefa; chama PATCH /tasks/:id */}
                             <button type="button" onClick={() => toggleStatus(sub, sub.status === 'completed' ? 'pending' : 'completed')} className="mt-0.5 text-[var(--muted)] hover:text-[var(--primary)]">
                               {sub.status === 'completed' ? <CheckCircle size={18} weight="fill" className="text-[var(--primary)]" /> : <Circle size={18} />}
                             </button>
@@ -226,6 +234,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
                               <span className={`inline-flex items-center gap-1.5 text-xs ${PRIORITY[sub.priority].text}`}><span className={`h-1.5 w-1.5 rounded-full ${PRIORITY[sub.priority].dot}`} />{PRIORITY[sub.priority].label}</span>
                             </div>
                           </div>
+                          {/* Select de status e botões Editar/Excluir da subtarefa */}
                           <div className="flex items-center gap-1.5 pl-10 sm:pl-0">
                             <select value={sub.status} onChange={(e) => toggleStatus(sub, e.target.value as Status)} className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs">
                               <option value="pending">Pendente</option><option value="in_progress">Em andamento</option><option value="completed">Concluída</option>
@@ -238,6 +247,7 @@ export function TasksPage({ user, onLogout }: { user: User; onLogout: () => void
                     </div>
                   )}
 
+                  {/* Formulário inline de Nova subtarefa ou Editar tarefa/subtarefa */}
                   {form.type === 'sub' && form.parent.id === task.id && (
                     <div className="sm:ml-14"><TaskForm key={`sub-${task.id}`} parent={task} onCancel={() => setForm({ type: 'closed' })} onSave={saveTask} /></div>
                   )}

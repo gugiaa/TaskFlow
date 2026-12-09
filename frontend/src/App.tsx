@@ -47,6 +47,7 @@ function AuthScreen({ onAuth }: { onAuth: (user: User, token: string) => void })
 
   return (
     <div className="min-h-[100dvh] grid grid-cols-1 lg:grid-cols-12 bg-[var(--bg)]">
+      {/* Lado esquerdo verde escuro (marca e resumo) */}
       <section className="lg:col-span-5 flex flex-col justify-between bg-[var(--brand-panel)] text-white p-8 sm:p-12">
         <div className="space-y-8">
           <div className="flex items-center gap-2.5 font-semibold">
@@ -59,6 +60,7 @@ function AuthScreen({ onAuth }: { onAuth: (user: User, token: string) => void })
         <p className="mt-8 text-xs font-mono text-[oklch(0.75_0.025_145)]">WEB 2 · React + SQLite + MongoDB</p>
       </section>
 
+      {/* Lado direito branco (formulário de login/cadastro) */}
       <section className="lg:col-span-7 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-sm space-y-5">
           <div>
@@ -67,26 +69,31 @@ function AuthScreen({ onAuth }: { onAuth: (user: User, token: string) => void })
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+            {/* Input Nome (só aparece no modo Cadastro) */}
             {isRegister && (
               <div className="space-y-1">
                 <label htmlFor="auth-name" className="text-xs font-semibold">Nome *</label>
                 <input id="auth-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" className="input" />
               </div>
             )}
+            {/* Input E-mail */}
             <div className="space-y-1">
               <label htmlFor="auth-email" className="text-xs font-semibold">E-mail *</label>
               <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@exemplo.com" className="input" />
             </div>
+            {/* Input Senha */}
             <div className="space-y-1">
               <label htmlFor="auth-password" className="text-xs font-semibold">Senha *</label>
               <input id="auth-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" className="input" />
             </div>
             {error && <div role="alert" className="alert-err">{error}</div>}
+            {/* Botão principal: Entrar ou Criar conta */}
             <button type="submit" disabled={loading} className="btn w-full py-2.5">
               {loading ? 'Enviando...' : isRegister ? 'Criar conta' : 'Entrar'}
             </button>
           </form>
 
+          {/* Botão para alternar entre Login e Cadastro */}
           <p className="border-t border-[var(--border)] pt-4 text-center text-sm text-[var(--muted)]">
             {isRegister ? 'Já possui conta? ' : 'Ainda não tem conta? '}
             <button type="button" onClick={() => { setIsRegister((v) => !v); setError(''); }} className="font-semibold text-[var(--primary-ink)] hover:underline">

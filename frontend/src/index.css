@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Paleta de cores do projeto (branco puro + verde-floresta) */
 :root {
   color-scheme: light;
   --bg: oklch(1 0 0);
@@ -22,6 +23,7 @@
   button:not(:disabled), select:not(:disabled) { cursor: pointer; }
 }
 
+/* Classes reutilizadas nos formulários, botões e alertas */
 @layer components {
   .input { @apply w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:opacity-60; }
   .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--primary-hover)] disabled:opacity-60 whitespace-nowrap; }
