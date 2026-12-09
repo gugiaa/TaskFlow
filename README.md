@@ -2,7 +2,7 @@
 
 Aplicação web para gestão de tarefas pessoais com prioridade e composição em subtarefas.
 
-- **Frontend (`frontend/`):** React + TypeScript + Vite + Tailwind CSS v4 (8 arquivos planos em `frontend/src/`).
+- **Frontend (`frontend/`):** React + TypeScript + Vite + Tailwind CSS v4 (5 arquivos em `frontend/src/`).
 - **Backend:** [rillmind/taskflow-api](https://github.com/rillmind/taskflow-api) (Go + SQLite + MongoDB).
 - **Contrato da API:** [CONTRATO_API_RAUL.md](./CONTRATO_API_RAUL.md)
 
